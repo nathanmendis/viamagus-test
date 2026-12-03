@@ -13,12 +13,49 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "internal-project-dashboard-ai-engineer-beginner"
 DASHBOARD_PATH = ROOT / "src" / "static" / "dashboard.html"
 
+
+def _load_dotenv(path: Path) -> None:
+    """Minimal .env loader (stdlib only).
+
+    Real environment variables take precedence; values already present are
+    never overwritten. This keeps deployment overrides (e.g. a platform's
+    environment settings) working while still supporting a local .env file.
+    """
+    if not path.is_file():
+        return
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[len("export ") :].strip()
+        if "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key, value = key.strip(), value.strip()
+        if not key:
+            continue
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
+        os.environ.setdefault(key, value)
+
+
+_load_dotenv(ROOT / ".env")
+
+
 # Reporting date used by the assessment ("as of" defaults to this date).
 AS_OF = os.environ.get("AS_OF_DATE", "2026-10-31")
 
 # ---------------------------------------------------------------------------
-# LLM (Cadra / OpenAI-compatible proxy).  We never edit opencode.json; if no
-# environment variable is set we read the token from it as a local fallback.
+# LLM (OpenAI-compatible endpoint). Configuration precedence:
+#   1. real process environment variables (deployment platform)
+#   2. values from .env in the project root (loaded at import time)
+#   3. the token already configured in opencode.json (local fallback only)
+# opencode.json is never modified.
 # ---------------------------------------------------------------------------
 LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "https://proxy.cadra.info")
 LLM_MODEL = os.environ.get("LLM_MODEL", "cadra/cadra")

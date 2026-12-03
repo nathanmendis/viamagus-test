@@ -63,6 +63,9 @@ def complete(
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
+        # Some OpenAI-compatible gateways (e.g. behind Cloudflare) reject the
+        # default "Python-urllib" user agent.
+        "User-Agent": "ProjectDashboard/1.0",
     }
     token = config.get_api_key()
     if token:

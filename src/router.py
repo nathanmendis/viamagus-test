@@ -126,11 +126,19 @@ Legacy project codes: {legacy}
 Known milestones: {"; ".join(milestone_lines)}
 Reporting date (default as_of): {AS_OF}
 
+Available facts:
+- timesheets.csv: one booking per employee/date/project with hours and cost.
+- budgets.csv: approved budget versions with effective_from dates.
+- milestones.csv: every milestone has planned_date, current_date and status.
+- tickets.csv: ticket status events over time.
+
 Rules:
+- The backend computes every figure. Do not refuse a question just because it asks for a calculation.
+- Questions about a named milestone (including "slip", "late" or "delay") must use milestone_slip; the dates are in milestones.csv.
 - The datasets cover timesheets, budgets, milestones and tickets only.
 - There is no stakeholder/satisfaction/NPS data. Such questions must use intent "unsupported".
 - Use a project code exactly as listed. Use null when the question is about all projects.
-- If the question cannot be answered from these datasets, use "unsupported" with a short reason.
+- If the question truly cannot be answered from these datasets, use "unsupported" with a short reason.
 """
 
 
@@ -287,6 +295,13 @@ def route(
             )
             normalized = _normalize(_parse_json(response.get("content")))
             if normalized:
+                if normalized["intent"] == "unsupported":
+                    # The model can be overly cautious. If the deterministic
+                    # router recognises a supported intent, prefer it.
+                    fallback = fallback_route(question, ds)
+                    if fallback["intent"] != "unsupported":
+                        fallback["source"] = "fallback_override"
+                        return fallback
                 return normalized
         except Exception:
             # Fall through to the deterministic router; the failed call is

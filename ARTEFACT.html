@@ -2,12 +2,282 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Artefact</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artefact — Internal Project Dashboard</title>
+  <style>
+    :root {
+      --ink: #17202c;
+      --muted: #5b6b80;
+      --line: #dfe5ee;
+      --accent: #2f6df6;
+      --bg: #f6f8fc;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(120deg, #16294a, #2f6df6);
+      color: #fff;
+      padding: 2.2rem 1.5rem;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    header h1 { margin: 0 0 .35rem; font-size: 1.7rem; letter-spacing: -.02em; }
+    header p { margin: 0; opacity: .85; }
+    main { padding: 1.8rem 1.5rem 3rem; }
+    section {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 1.2rem 1.35rem; margin: 1rem 0; box-shadow: 0 1px 2px rgba(20,40,80,.04);
+    }
+    h2 { font-size: 1.15rem; margin: 0 0 .8rem; letter-spacing: -.01em; }
+    h3 { font-size: .98rem; margin: 1.1rem 0 .5rem; }
+    p { margin: .5rem 0; }
+    table { width: 100%; border-collapse: collapse; margin: .7rem 0; font-size: .88rem; }
+    th, td { border-bottom: 1px solid var(--line); padding: .55rem .5rem; text-align: left; vertical-align: top; }
+    th { background: #f2f5fa; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .84em; }
+    code { background: #f2f5fa; padding: .08rem .3rem; border-radius: 4px; }
+    pre {
+      background: #101a2b; color: #e7eefb; padding: 1rem; border-radius: 10px;
+      overflow: auto; font-size: .8rem; line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    .callout {
+      border-left: 4px solid var(--accent); background: #eef4ff; padding: .7rem .9rem;
+      border-radius: 0 8px 8px 0; margin: .8rem 0; font-size: .9rem;
+    }
+    .ok { color: #0f7a45; font-weight: 600; }
+    ul, ol { margin: .4rem 0 .4rem 1.2rem; padding: 0; }
+    li { margin: .3rem 0; }
+    footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 0 1rem 2rem; }
+    .scroll { overflow-x: auto; }
+  </style>
 </head>
 <body>
-  <p>
-    Fill this file with the written deliverable your problem brief asks for (for example, a
-    Reconciliation Report). The grader reads this exact file — do not rename or move it.
-  </p>
+  <header>
+    <div class="wrap">
+      <h1>Artefact — Internal Project Dashboard</h1>
+      <p>Deterministic metrics with LLM routing only. Reporting date: 2026-10-31. All figures are synthetic.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <h2>Summary</h2>
+      <p>
+        The dashboard answers questions over <code>timesheets.csv</code>, <code>budgets.csv</code>,
+        <code>milestones.csv</code> and <code>tickets.csv</code>. A single LLM call classifies the
+        question into an intent; all filtering, aggregation and arithmetic are performed by pandas
+        functions in <code>src/metrics.py</code>. The same functions power
+        <code>GET /api/metrics</code> and <code>POST /api/ask</code>, so the two always agree.
+      </p>
+      <div class="callout">
+        Full design and deployment notes: <code>APPROACH.md</code>. Run the API with
+        <code>python -m src.solution serve</code> (default port 8080).
+      </div>
+    </section>
+
+    <section>
+      <h2>Official traces</h2>
+      <p>
+        Each trace is one <code>/api/ask</code> call to the routing model (Groq, OpenAI-compatible
+        endpoint, <code>openai/gpt-oss-20b</code>). Trace IDs are written to
+        <code>llm_calls.jsonl</code>.
+      </p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>question_id</th><th>official_trace_id</th><th>notes</th></tr></thead>
+          <tbody>
+            <tr><td>q1</td><td><code>fd3e9d80-82d2-4f09-8bb4-7cb5202c4c12</code></td><td>LLM route: <code>hours_in_window</code> (NMB-2025, October 2026)</td></tr>
+            <tr><td>q2</td><td><code>16f244eb-5367-4553-8002-41f4bd7c5d62</code></td><td>LLM route: <code>spend_vs_budget</code> (HRB-2025, as of 2026-10-31)</td></tr>
+            <tr><td>q3</td><td><code>a18237d5-bd0f-4f27-83db-8e9c46bfb709</code></td><td>LLM route: <code>milestone_slip</code> (MS06 Pilot complete)</td></tr>
+            <tr><td>q4</td><td><code>59692d9b-7eea-455f-8dd2-4ce0ef6b3426</code></td><td>LLM route: <code>open_tickets</code> (all projects, as of 2026-10-31)</td></tr>
+            <tr><td>q5</td><td><code>3f7bddf2-5300-4667-a2e0-fb7e51a53705</code></td><td>LLM route: <code>spend_for_code</code> (PRJ-18 → ATL-2024)</td></tr>
+            <tr><td>q6</td><td><code>d540a72b-937b-468f-8dd9-eaad2f6868df</code></td><td>LLM route: <code>unsupported</code>; no stakeholder data exists</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre><code>python -m src.solution eval
+python internal-project-dashboard-ai-engineer-beginner/Starter/sum_traces.py llm_calls.jsonl</code></pre>
+    </section>
+
+    <section>
+      <h2>Measurements</h2>
+      <p>Latency is the sum of logged call latency for the official <code>trace_id</code>. Each question makes exactly one routing call.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>question_id</th><th>trace_id</th><th>latency_ms</th><th>tokens</th><th>cost</th></tr></thead>
+          <tbody>
+            <tr><td>q1</td><td><code>fd3e9d80-82d2-4f09-8bb4-7cb5202c4c12</code></td><td>810.687</td><td>862</td><td>n/a</td></tr>
+            <tr><td>q2</td><td><code>16f244eb-5367-4553-8002-41f4bd7c5d62</code></td><td>800.212</td><td>872</td><td>n/a</td></tr>
+            <tr><td>q3</td><td><code>a18237d5-bd0f-4f27-83db-8e9c46bfb709</code></td><td>586.472</td><td>952</td><td>n/a</td></tr>
+            <tr><td>q4</td><td><code>59692d9b-7eea-455f-8dd2-4ce0ef6b3426</code></td><td>1084.325</td><td>886</td><td>n/a</td></tr>
+            <tr><td>q5</td><td><code>3f7bddf2-5300-4667-a2e0-fb7e51a53705</code></td><td>907.963</td><td>973</td><td>n/a</td></tr>
+            <tr><td>q6</td><td><code>d540a72b-937b-468f-8dd9-eaad2f6868df</code></td><td>659.381</td><td>794</td><td>n/a</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The Groq endpoint does not return a per-call cost, so <code>cost</code> is logged as
+        <code>null</code> and <code>sum_traces.py</code> reports it under <code>missing_cost</code>.
+        Tokens are <code>total_tokens</code> from the provider response.
+      </p>
+    </section>
+
+    <section>
+      <h2>Eval set</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>case_id</th><th>question_or_case</th><th>result</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Duplicate bookings: “How many hours were booked on NMB-2025 in October 2026?”</td>
+              <td><strong>160 hours</strong> after collapsing 4 duplicate booking groups (168 without de-duplication). <span class="ok">test passes</span>.</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Legacy code: “What is the total spend on PRJ-18 as of 2026-10-31?”</td>
+              <td><strong>INR 1,020,000</strong> for ATL-2024, not the literal INR 220,000 booked under PRJ-18. <span class="ok">test passes</span>.</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Unsupported: “What is the stakeholder satisfaction score?”</td>
+              <td><strong><code>unanswerable</code></strong>, <code>answer: null</code>; no invented number. <span class="ok">test passes</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The full suite (<code>python -m unittest discover -s tests -v</code>) contains
+        <strong>24 passing tests</strong> covering de-duplication, 8-hour days, budget versions,
+        milestone baselines, ticket event ordering, legacy codes, as-of cut-offs, routing,
+        unsupported questions and end-to-end answers.
+      </p>
+    </section>
+
+    <section>
+      <h2>Check against GET /api/metrics</h2>
+      <p><code>/api/metrics</code> and <code>/api/ask</code> call the same functions in <code>src/metrics.py</code>.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>question_id</th><th>/api/metrics value</th><th>/api/ask value</th><th>match</th></tr></thead>
+          <tbody>
+            <tr><td>q1</td><td>160.0 hours</td><td>160.0 hours</td><td class="ok">yes</td></tr>
+            <tr><td>q2</td><td>250000.0 (variance: spend − budget)</td><td>250000.0 over budget</td><td class="ok">yes</td></tr>
+            <tr><td>q3</td><td>5 days</td><td>5 days</td><td class="ok">yes</td></tr>
+            <tr><td>q4</td><td>9 tickets</td><td>9 tickets</td><td class="ok">yes</td></tr>
+            <tr><td>q5</td><td>1020000.0 INR</td><td>1020000.0 INR</td><td class="ok">yes</td></tr>
+            <tr><td>q6</td><td><code>null</code></td><td><code>answer: null</code>, status <code>unanswerable</code></td><td class="ok">yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Supporting detail</h3>
+      <ul>
+        <li><strong>q1:</strong> NMB-2025 October rows = 35 after de-duplication; 160 hours.</li>
+        <li><strong>q2:</strong> HRB-2025 spend = 1,650,000; budget in force (B002, v2, effective 2026-10-01) = 1,400,000; variance = +250,000 (117.86% used).</li>
+        <li><strong>q3:</strong> MS06 Pilot complete, v1 planned 2026-10-30, latest current 2026-11-04 → 5 days.</li>
+        <li><strong>q4:</strong> 9 open tickets (KEL-2026 5, ATL-2024 1, HRB-2025 1, NMB-2025 1, QIL-2026 1).</li>
+        <li><strong>q5:</strong> PRJ-18 rows = 220,000; ATL-2024 total including them = 1,020,000.</li>
+        <li><strong>q6:</strong> no stakeholder/satisfaction/NPS field exists in any CSV.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Prompt templates</h2>
+      <p>
+        The only LLM prompt is the router. It chooses an intent and arguments and is forbidden from
+        calculating. The live prompt (abridged placeholders) is:
+      </p>
+      <pre><code>You are the routing component of an internal project reporting assistant.
+Convert the user's question into ONE JSON object. Do not answer the question and do not calculate anything.
+Return only JSON: {"intent": "...", "args": {...}, "reason": "..."}
+
+Intents and arguments:
+- hours_in_window: {"project": "&lt;code or null&gt;", "start": "YYYY-MM-DD", "end": "YYYY-MM-DD"}
+- spend_vs_budget: {"project": "&lt;code&gt;", "as_of": "YYYY-MM-DD"}
+- milestone_slip: {"milestone_id": "&lt;MSxx or name&gt;"}
+- open_tickets: {"project": "&lt;code or null&gt;", "as_of": "YYYY-MM-DD"}
+- spend_for_code: {"code": "&lt;project or legacy code, or null for all&gt;", "as_of": "YYYY-MM-DD"}
+- unsupported: {} with a reason
+
+Known projects: &lt;generated from budgets.csv / timesheets.csv&gt;
+Legacy project codes: PRJ-18 -&gt; ATL-2024
+Known milestones: &lt;MSxx name (project, status) for every milestone&gt;
+Reporting date (default as_of): 2026-10-31
+
+Available facts:
+- timesheets.csv: one booking per employee/date/project with hours and cost.
+- budgets.csv: approved budget versions with effective_from dates.
+- milestones.csv: every milestone has planned_date, current_date and status.
+- tickets.csv: ticket status events over time.
+
+Rules:
+- The backend computes every figure. Do not refuse a question just because it asks for a calculation.
+- Questions about a named milestone (including "slip", "late" or "delay") must use milestone_slip; the dates are in milestones.csv.
+- The datasets cover timesheets, budgets, milestones and tickets only.
+- There is no stakeholder/satisfaction/NPS data. Such questions must use intent "unsupported".
+- Use a project code exactly as listed. Use null when the question is about all projects.
+- If the question truly cannot be answered from these datasets, use "unsupported" with a short reason.</code></pre>
+
+      <h3>Answer templates (deterministic, not LLM-generated)</h3>
+      <pre><code>{value} hours were booked on {project} between {start} and {end}.
+{project} spent {spend} against an approved budget of {budget} as of {as_of} - {over/under} budget by {variance} ({pct}% used).
+{milestone} ({id}, {project}) has slipped {days} days: planned {planned_v1}, current {current}.
+{count} ticket(s) are open as of {as_of} for {scope}.
+Total spend for {code} as of {as_of} is {spend}; rows booked under the canonical project {canonical} are included.</code></pre>
+
+      <p>
+        If the LLM is unavailable, returns invalid JSON, or omits required arguments, a deterministic
+        keyword router produces the same intent schema. If the LLM returns <code>unsupported</code>
+        but the keyword router finds a supported intent, the deterministic route is used
+        (<code>fallback_override</code>).
+      </p>
+    </section>
+
+    <section>
+      <h2>Where the assistant was wrong</h2>
+      <ol>
+        <li>
+          <strong>Month/year parsing.</strong> The first deterministic router read the year from the
+          project code (<code>NMB-2025</code>) and answered for October <strong>2025</strong>. Caught
+          by <code>test_hours_question</code>; fixed by preferring a year written next to the month
+          (“October 2026”) and defaulting to the reporting year.
+        </li>
+        <li>
+          <strong>Milestone baseline.</strong> An early implementation used the latest
+          <code>planned_date</code>, which gives a false 0-day slip for MS01 and MS09 because their
+          v2 planned dates were moved. The data dictionary requires the <strong>v1</strong> planned
+          date; the tests now assert 14 and 3 days.
+        </li>
+        <li>
+          <strong>Overly cautious model.</strong> During an earlier Groq run, the router returned
+          <code>unsupported</code> for the valid KEL-2026 milestone question. Fixed by stating in
+          the prompt that <code>milestones.csv</code> contains the dates, and by overriding an
+          <code>unsupported</code> LLM answer when the deterministic router recognises a supported
+          intent.
+        </li>
+        <li>
+          <strong>Provider specifics.</strong> The default <code>Python-urllib</code> user agent was
+          blocked by Cloudflare (403), and the initially configured
+          <code>llama-3.1-8b-instant</code> model was no longer available (404). Fixed by sending a
+          normal user agent and using <code>openai/gpt-oss-20b</code> from the provider’s model list.
+          Both were verified from the logged response bodies, not guessed.
+        </li>
+        <li>
+          <strong>Duplicate source row.</strong> The milestone result cited version 1 twice when it
+          was also the latest version; fixed so each source is listed once.
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>Internal project dashboard artefact · synthetic data · as of 2026-10-31</footer>
 </body>
 </html>
