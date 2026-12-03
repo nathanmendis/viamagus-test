@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local runtime artefacts
+llm_calls.jsonl
+*.log
+opencode.json
+
+
+# OS / editor
+.DS_Store
+Thumbs.db

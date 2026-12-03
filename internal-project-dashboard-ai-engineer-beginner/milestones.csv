@@ -1,0 +1,15 @@
+milestone_id,version,project_code,milestone_name,planned_date,current_date,status
+MS01,1,NMB-2025,UAT sign-off,2026-10-10,2026-10-10,planned
+MS01,2,NMB-2025,UAT sign-off,2026-10-24,2026-10-24,done
+MS02,1,NMB-2025,Design freeze,2026-09-05,2026-09-05,done
+MS03,1,HRB-2025,Alpha release,2026-08-20,2026-08-22,done
+MS04,1,HRB-2025,Ops handover,2026-11-12,2026-11-12,planned
+MS05,1,KEL-2026,Kick-off,2026-04-20,2026-04-20,done
+MS06,1,KEL-2026,Pilot complete,2026-10-30,2026-11-04,slipped
+MS07,1,ATL-2024,Migration cutover,2026-07-01,2026-07-01,done
+MS08,1,ATL-2024,Warranty review,2026-11-20,2026-11-20,planned
+MS09,1,QIL-2026,First demo,2026-09-18,2026-09-18,planned
+MS09,2,QIL-2026,First demo,2026-09-21,2026-09-21,done
+MS10,1,QIL-2026,Hardening,2026-10-28,2026-10-28,done
+MS11,1,HRB-2025,Security review,2026-09-30,2026-09-30,done
+MS12,1,NMB-2025,Go-live,2026-11-30,2026-11-30,planned
